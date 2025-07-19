@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.24"
+
+      - name: Run tests
+        run: go test -v ./...
+
+      - name: Build release binaries
+        run: |
+          # Linux
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.version=${GITHUB_REF#refs/tags/}" -o bin/zendesk-pdf-linux-amd64 ./main.go
+
+          # macOS Intel
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w -X main.version=${GITHUB_REF#refs/tags/}" -o bin/zendesk-pdf-darwin-amd64 ./main.go
+
+          # macOS Apple Silicon
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.version=${GITHUB_REF#refs/tags/}" -o bin/zendesk-pdf-darwin-arm64 ./main.go
+
+          # Windows
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -X main.version=${GITHUB_REF#refs/tags/}" -o bin/zendesk-pdf-windows-amd64.exe ./main.go
+
+      - name: Create checksums
+        run: |
+          cd bin
+          sha256sum * > checksums.txt
+          cd ..
+
+      - name: Create release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            bin/zendesk-pdf-linux-amd64
+            bin/zendesk-pdf-darwin-amd64
+            bin/zendesk-pdf-darwin-arm64
+            bin/zendesk-pdf-windows-amd64.exe
+            bin/checksums.txt
+          body: |
+            ## Zendesk Content PDF Exporter Release
+
+            ### What's New
+            - See commit history for detailed changes
+
+            ### Installation
+            1. Download the appropriate binary for your platform
+            2. Make it executable (Linux/macOS): `chmod +x zendesk-pdf-*`
+            3. Run: `./zendesk-pdf-* --help`
+
+            ### Usage
+            ```bash
+            # Export all articles
+            ./zendesk-pdf --domain=company --email=user@example.com --token=your_token
+
+            # Export specific section
+            ./zendesk-pdf --domain=company --section-id=12345 --email=user@example.com --token=your_token
+            ```
+
+            ### Checksums
+            Verify your download with the checksums provided in `checksums.txt`.
+          draft: false
+          prerelease: false

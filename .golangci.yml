@@ -1,0 +1,163 @@
+run:
+  timeout: 5m
+  go: "1.24"
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+
+  goconst:
+    min-len: 2
+    min-occurrences: 2
+
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - experimental
+      - opinionated
+      - performance
+      - style
+
+  gocyclo:
+    min-complexity: 20
+
+  goimports:
+    local-prefixes: github.com/Tattsum/get-zendesk-content
+
+  govet:
+    enable-all: true
+    disable:
+      - shadow
+      - fieldalignment
+
+  lll:
+    line-length: 120
+
+  misspell:
+    locale: US
+
+  revive:
+    min-confidence: 0
+
+  staticcheck:
+    checks: ["all"]
+
+linters:
+  enable:
+    - bodyclose
+    - dogsled
+    - dupl
+    - errcheck
+    - funlen
+    - gochecknoinits
+    - goconst
+    - gocritic
+    - gocyclo
+    - gofmt
+    - goimports
+    - goprintffuncname
+    - gosec
+    - gosimple
+    - govet
+    - ineffassign
+    - lll
+    - misspell
+    - nakedret
+    - noctx
+    - nolintlint
+    - revive
+    - staticcheck
+    - stylecheck
+    - typecheck
+    - unconvert
+    - unparam
+    - unused
+    - whitespace
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gosec
+        - funlen
+        - gocyclo
+        - errcheck
+        - staticcheck
+
+    - path: main\.go
+      linters:
+        - funlen
+        - gocyclo
+
+    - path: internal/pdf/converter\.go
+      linters:
+        - funlen
+
+    - text: "weak cryptographic primitive"
+      linters:
+        - gosec
+
+    - text: "TLS Bad Cipher Suite"
+      linters:
+        - gosec
+
+    - text: "Expect WriteFile permissions to be 0600 or less"
+      linters:
+        - gosec
+
+    - text: "printf-like formatting function.*should be named.*f"
+      linters:
+        - goprintffuncname
+
+    - text: "unused-parameter"
+      linters:
+        - revive
+
+    - text: "indent-error-flow"
+      linters:
+        - revive
+
+    - text: "ifElseChain"
+      linters:
+        - gocritic
+
+    - text: "hugeParam"
+      linters:
+        - gocritic
+
+    - text: "rangeValCopy"
+      linters:
+        - gocritic
+
+    - text: "octalLiteral"
+      linters:
+        - gocritic
+
+    - text: "emptyStringTest"
+      linters:
+        - gocritic
+
+    # Exclude known linter issues
+    - text: "Use of builtin `print` function"
+      linters:
+        - forbidigo
+
+    - text: "should have a package comment"
+      linters:
+        - revive
+
+    - text: "should rewrite http.NewRequestWithContext"
+      linters:
+        - noctx
+
+    - text: "include an explanation for nolint directive"
+      linters:
+        - gocritic
+
+    - text: "exitAfterDefer"
+      linters:
+        - gocritic
+
+  max-issues-per-linter: 0
+  max-same-issues: 0
